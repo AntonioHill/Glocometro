@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Control de Glucemia</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Glucemia">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%232563eb'/><path d='M256 105C256 105 150 225 150 305C150 363.5 197.5 411 256 411C314.5 411 362 363.5 362 305C362 225 256 105 256 105Z' fill='%23ffffff'/></svg>">
+  <style>
+    :root { --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #e0f2fe 100%); --card-bg: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --primary: #2563eb; --primary-hover: #1d4ed8; --border: #e2e8f0; --danger-bg: #fef2f2; --danger-border: #fecaca; --danger-text: #991b1b; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-gradient); color: var(--text-main); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+    .tarjeta { background: var(--card-bg); padding: 28px 24px; border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04); border: 1px solid rgba(255, 255, 255, 0.8); width: 100%; max-width: 400px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .icono-app { width: 48px; height: 48px; background: #eff6ff; color: var(--primary); border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 10px; }
+    h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px 0; letter-spacing: -0.02em; }
+    .subtitulo { font-size: 13px; color: var(--text-muted); margin: 0; }
+    .input-grupo { position: relative; margin-bottom: 14px; }
+    input { width: 100%; padding: 16px 68px 16px 18px; font-size: 22px; font-weight: 600; color: var(--text-main); background-color: #f8fafc; border: 2px solid var(--border); border-radius: 14px; outline: none; transition: all 0.2s ease; }
+    input::placeholder { color: #94a3b8; font-weight: 400; font-size: 17px; }
+    input:focus { background-color: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12); }
+    .unidad { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 600; color: var(--text-muted); pointer-events: none; }
+    button { width: 100%; padding: 15px; font-size: 16px; font-weight: 600; color: white; background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); border: none; border-radius: 14px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); transition: transform 0.12s ease, box-shadow 0.2s ease; }
+    button:hover { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); }
+    button:active { transform: scale(0.98); }
+    .alerta-baja { margin-top: 18px; padding: 14px 16px; background-color: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); border-left: 4px solid #ef4444; border-radius: 14px; font-size: 13.5px; line-height: 1.45; display: none; animation: aparecer 0.25s ease; }
+    .alerta-baja strong { display: block; font-size: 14.5px; margin-bottom: 3px; }
+    .resultado { margin-top: 18px; padding: 18px; background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: white; border-radius: 16px; text-align: center; display: none; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.25); animation: aparecer 0.25s ease; }
+    .resultado-etiqueta { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; margin-bottom: 4px; }
+    .resultado-valor { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+    .historial { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .historial-titulo { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .fila { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; margin-bottom: 8px; background-color: #f8fafc; border-radius: 12px; font-size: 14px; }
+    .fila-fecha { display: flex; align-items: center; gap: 8px; color: #334155; font-weight: 500; }
+    .punto { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .punto-baja { background-color: #ef4444; }
+    .punto-normal { background-color: #10b981; }
+    .punto-alta { background-color: #f59e0b; }
+    .badge-baja { background-color: #fee2e2; color: #991b1b; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+    .fila-datos { display: flex; align-items: center; gap: 8px; }
+    .pill-dosis { background-color: #e0e7ff; color: #1e40af; font-weight: 700; font-size: 13px; padding: 3px 8px; border-radius: 8px; }
+    .sin-datos { text-align: center; color: var(--text-muted); font-size: 14px; padding: 12px 0; }
+    .disclaimer { margin-top: 18px; font-size: 11px; color: var(--text-muted); text-align: center; line-height: 1.4; }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="tarjeta">
+    <div class="header">
+      <div class="icono-app">🩸</div>
+      <h1>Control de Glucemia</h1>
+      <p class="subtitulo">Registro diario y cálculo de pauta</p>
+    </div>
+
+    <div class="input-grupo">
+      <input type="number" id="inputGlucemia" placeholder="Ej. 115" inputmode="numeric" min="1">
+      <span class="unidad">mg/dL</span>
+    </div>
+
+    <button onclick="calcular()">Guardar y Calcular</button>
+
+    <div id="cajaAlerta" class="alerta-baja">
+      <strong>⚠️ Glucemia baja (&lt; 70 mg/dL)</strong>
+      Posible hipoglucemia. Sigue tu pauta de recuperación y consulta con tu profesional sanitario antes de administrar insulina.
+    </div>
+
+    <div id="cajaResultado" class="resultado">
+      <span class="resultado-etiqueta">Dosis calculada</span>
+      <span id="textoDosis" class="resultado-valor">8 UI</span>
+    </div>
+
+    <div class="historial">
+      <div class="historial-titulo">
+        <span>Últimos 7 días</span>
+        <span>Glucemia / Pauta</span>
+      </div>
+      <div id="listaHistorial"></div>
+    </div>
+
+    <p class="disclaimer">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</p>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .catch(err => console.error('Error registrando SW:', err));
+      });
+    }
+
+    function obtenerFechaConDesplazamiento(dias = 0) {
+      const fecha = new Date();
+      fecha.setDate(fecha.getDate() + dias);
+      const anio = fecha.getFullYear();
+      const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+      const dia = String(fecha.getDate()).padStart(2, '0');
+      return `${anio}-${mes}-${dia}`;
+    }
+
+    function obtenerHistorial() {
+      const datos = JSON.parse(localStorage.getItem('historial_glucemia') || '[]');
+      return datos.sort((a, b) => a.fecha.localeCompare(b.fecha));
+    }
+
+    function guardarHistorial(lista) {
+      const ordenado = lista.sort((a, b) => a.fecha.localeCompare(b.fecha));
+      localStorage.setItem('historial_glucemia', JSON.stringify(ordenado.slice(-7)));
+    }
+
+    function calcular() {
+      const input = document.getElementById('inputGlucemia');
+      const valorHoy = parseInt(input.value, 10);
+      if (isNaN(valorHoy) || valorHoy <= 0) return;
+
+      const hoy = obtenerFechaConDesplazamiento(0);
+      const ayerFecha = obtenerFechaConDesplazamiento(-1);
+      const anteayerFecha = obtenerFechaConDesplazamiento(-2);
+
+      const historial = obtenerHistorial();
+      const anteriores = historial.filter(r => r.fecha !== hoy);
+      const regAyer = anteriores.find(r => r.fecha === ayerFecha);
+      const regAnteayer = anteriores.find(r => r.fecha === anteayerFecha);
+
+      let dosis = 8;
+      if (valorHoy <= 140) {
+        dosis = 8;
+      } else if (regAyer && regAyer.dosis === 10) {
+        dosis = 10;
+      } else if (
+        valorHoy > 140 &&
+        regAyer && regAyer.glucemia > 140 &&
+        regAnteayer && regAnteayer.glucemia > 140
+      ) {
+        dosis = 10;
+      } else {
+        dosis = 8;
+      }
+
+      anteriores.push({ fecha: hoy, glucemia: valorHoy, dosis: dosis });
+      guardarHistorial(anteriores);
+
+      const cajaAlerta = document.getElementById('cajaAlerta');
+      cajaAlerta.style.display = valorHoy < 70 ? 'block' : 'none';
+
+      const caja = document.getElementById('cajaResultado');
+      document.getElementById('textoDosis').innerText = `${dosis} UI`;
+      caja.style.display = 'block';
+
+      input.value = '';
+      mostrarHistorial();
+    }
+
+    function mostrarHistorial() {
+      const lista = obtenerHistorial().slice(-7).reverse();
+      const contenedor = document.getElementById('listaHistorial');
+
+      if (lista.length === 0) {
+        contenedor.innerHTML = '<div class="sin-datos">Aún no hay registros guardados.</div>';
+        return;
+      }
+
+      contenedor.innerHTML = lista.map(r => {
+        let clasePunto = 'punto-normal';
+        if (r.glucemia < 70) clasePunto = 'punto-baja';
+        else if (r.glucemia > 140) clasePunto = 'punto-alta';
+
+        const etiquetaBaja = r.glucemia < 70 ? '<span class="badge-baja">BAJA</span>' : '';
+
+        return '<div class="fila">' +
+          '<div class="fila-fecha">' +
+            '<span class="punto ' + clasePunto + '"></span>' +
+            '<span>' + r.fecha + '</span>' +
+            etiquetaBaja +
+          '</div>' +
+          '<div class="fila-datos">' +
+            '<span><strong>' + r.glucemia + '</strong> mg/dL</span>' +
+            '<span class="pill-dosis">' + r.dosis + ' UI</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    mostrarHistorial();
+  </script>
+</body>
+</html>

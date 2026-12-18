@@ -1,0 +1,18 @@
+{
+  "name": "Control de Glucemia",
+  "short_name": "Glucemia",
+  "description": "Registro diario de glucemia y cálculo de pauta",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2ff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%232563eb'/><path d='M256 105C256 105 150 225 150 305C150 363.5 197.5 411 256 411C314.5 411 362 363.5 362 305C362 225 256 105 256 105Z' fill='%23ffffff'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
